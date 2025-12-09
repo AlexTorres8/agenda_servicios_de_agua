@@ -1,133 +1,128 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Calendario Fontanero</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <title>Agenda Fontanero</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
 
-    <style>
-        body {
-            background-color: #f8f9fa;
-            padding-bottom: 40px;
-        }
-
-        /* Hacemos que el calendario tenga un tamaño máximo y fondo blanco */
-        #calendar-container {
-            max-width: 1100px;
-            margin: 20px auto;
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Ajuste para móviles: que los textos no se corten */
-        .fc-event-title {
-            white-space: normal !important;
-        }
-
-        /* Estilos de los enlaces del calendario */
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
 </head>
 
 <body>
 
-    <nav class="navbar navbar-dark bg-primary mb-3">
-        <div class="container-fluid">
-            <span class="navbar-brand mb-0 h1">🔧 Agenda Fontanería</span>
+    <nav class="navbar navbar-dark bg-primary mb-0 shadow-sm">
+        <div class="container-fluid d-flex justify-content-between align-items-center" style="max-width: 1100px;">
 
-            <div>
-                <div class="btn-group me-2">
-                    <button type="button" class="btn btn-info btn-sm dropdown-toggle" data-bs-toggle="dropdown"
-                        aria-expanded="false">
-                        📧 Enviar Agenda
+            <span class="navbar-brand mb-0 h1 text-truncate">
+                🔧 Agenda
+            </span>
+
+            <div class="d-flex gap-2">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-info btn-sm dropdown-toggle text-white"
+                        data-bs-toggle="dropdown">
+                        📧 <span class="btn-text">Enviar</span>
                     </button>
-                    <ul class="dropdown-menu">
+                    <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="/enviar-email/semana/">📅 Próxima Semana</a></li>
-                        <li><a class="dropdown-item" href="/enviar-email/mes/">📆 Próximo Mes (30 días)</a></li>
+                        <li><a class="dropdown-item" href="/enviar-email/mes/">📆 Próximo Mes</a></li>
                     </ul>
                 </div>
 
-                <a href="/admin/servicios_de_agua/cliente/add/" class="btn btn-light btn-sm">+ Cliente</a>
-                <a href="/admin/servicios_de_agua/revision/add/" class="btn btn-warning btn-sm">+ Tarea</a>
+                <a href="/admin/servicios_de_agua/cliente/add/" class="btn btn-light btn-sm">
+                    👤 <span class="btn-text">Cliente</span>
+                </a>
+                <a href="/admin/servicios_de_agua/revision/add/" class="btn btn-warning btn-sm">
+                    ➕ <span class="btn-text">Tarea</span>
+                </a>
             </div>
         </div>
     </nav>
 
-    {% if messages %}
-    <div class="container mt-3">
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}" role="alert">
-            {{ message }}
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
+    <div class="container-fluid">
 
-    <div class="container">
+        {% if messages %}
+        <div style="max-width: 1100px; margin: 10px auto;">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show py-2" role="alert">
+                <small>{{ message }}</small>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" style="padding: 10px;"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <div id='calendar-container'>
             <div id='calendar'></div>
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var calendarEl = document.getElementById('calendar');
+            var esMovil = window.innerWidth < 768;
+
+            var headerConfig;
+            if (esMovil) {
+                // AHORA (Para ver todos los botones):
+                headerConfig = {
+                    left: 'prev,next',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,listMonth' // <--- Quitamos 'today' para hacer sitio, o lo dejas si quieres
+                };
+            }
 
             var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth', // Vista de mes completo
-                locale: 'es', // Ponerlo en Español
-                firstDay: 1,  // La semana empieza el Lunes (1)
+                initialView: esMovil ? 'listMonth' : 'dayGridMonth',
+                locale: 'es',
+
+                // 👇 TRADUCCIONES MANUALES DE LOS BOTONES
                 buttonText: {
                     today: 'Hoy',
                     month: 'Mes',
                     week: 'Semana',
-                    day: 'Día'
-                },
-                headerToolbar: {
-                    left: 'prev,next today',
-                    center: 'title',
-                    right: 'dayGridMonth,timeGridWeek' // Botones para cambiar vista
+                    day: 'Día',
+                    list: 'Agenda' // Puedes poner 'Lista' si prefieres
                 },
 
-                // 👇 AQUÍ INYECTAMOS LOS DATOS DE PYTHON
+                firstDay: 1,
+                headerToolbar: headerConfig,
+                height: 'auto',
+                contentHeight: 'auto',
                 events: {{ eventos_json| safe }},
 
-            // Cuando hacemos clic en un evento
             eventClick: function (info) {
-                // Si hay URL, el navegador la seguirá automáticamente, 
-                // pero podemos añadir lógica extra aquí si quisiéramos.
+                if (info.event.url) {
+                    window.location.href = info.event.url;
+                    info.jsEvent.preventDefault();
+                }
+            },
+
+            eventDidMount: function (info) {
+                if (info.view.type === 'listMonth') {
+                    var dot = info.el.querySelector('.fc-list-event-dot');
+                    if (dot) dot.style.borderColor = info.event.backgroundColor;
+                }
             }
         });
 
         calendar.render();
-    });
-    </script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            // Buscamos todos los mensajes de alerta en la pantalla
-            var alertas = document.querySelectorAll('.alert');
 
-            alertas.forEach(function (alerta) {
-                // Ponemos un temporizador de 3 segundos (3000 milisegundos)
-                setTimeout(function () {
-                    // Usamos la función de Bootstrap para cerrarlo con animación
-                    var alertaBootstrap = new bootstrap.Alert(alerta);
-                    alertaBootstrap.close();
-                }, 3000); // <--- Aquí puedes cambiar el tiempo (ej: 5000 para 5 seg)
-            });
+        var alertas = document.querySelectorAll('.alert');
+        alertas.forEach(function (alerta) {
+            setTimeout(function () {
+                var alertaBootstrap = new bootstrap.Alert(alerta);
+                alertaBootstrap.close();
+            }, 3000);
+        });
         });
     </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,73 @@
+body {
+    background-color: #f8f9fa;
+    padding-bottom: 60px;
+}
+
+/* --- ESTILOS DEL CONTENEDOR (La clave para que se vea bien en PC) --- */
+#calendar-container {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+    /* Centrado y ancho máximo en PC */
+    max-width: 1100px;
+    margin: 20px auto;
+}
+
+/* En PC, el título de la marca se ve normal */
+.navbar-brand {
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+/* --- ESTILOS ESPECÍFICOS PARA MÓVIL --- */
+@media (max-width: 768px) {
+
+    /* 1. Quitamos márgenes y bordes redondos al contenedor */
+    #calendar-container {
+        max-width: 100%;
+        margin: 5px 0;
+        padding: 5px;
+        border-radius: 0;
+    }
+
+    /* 2. Título del mes (ej: Diciembre 2025) más pequeño */
+    .fc-toolbar-title {
+        font-size: 1rem !important;
+        /* Unos 16px */
+    }
+
+    /* 3. 🔥 AQUÍ ESTÁ EL CAMBIO: Botones "Mini" */
+    .fc-button {
+        padding: 4px 8px !important;
+        /* Relleno muy fino */
+        font-size: 11px !important;
+        /* Letra pequeña pero legible */
+        line-height: 1.2 !important;
+        /* Altura de línea compacta */
+        height: 28px !important;
+        /* Forzamos altura pequeña */
+        font-weight: normal !important;
+        /* Quitamos negrita si la hay */
+        text-transform: uppercase;
+        /* Opcional: Mayúsculas se leen mejor en pequeño */
+        letter-spacing: 0.5px;
+    }
+
+    /* 4. Reducimos el espacio entre los botones */
+    .fc-toolbar-chunk {
+        display: flex;
+        align-items: center;
+        gap: 2px !important;
+    }
+
+    /* 5. Ocultar texto de los botones de la barra azul superior */
+    .btn-text {
+        display: none;
+    }
+
+    .navbar-brand {
+        font-size: 1rem;
+    }
+}
