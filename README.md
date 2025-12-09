@@ -13,7 +13,7 @@ Una aplicación web moderna para digitalizar la gestión de clientes, programar 
 <strong>Diseñada con enfoque "Mobile-First" para profesionales en movimiento.</strong>
 </p>
 
-![Dashboard Preview](inicio.png)
+![Dashboard Preview](<img width="1917" height="813" alt="Captura de pantalla 2025-12-09 100901" src="https://github.com/user-attachments/assets/8a2f145e-2568-4c02-9bc9-943f1bb61573" />)
 
 </div>
 
@@ -137,10 +137,10 @@ Para que se ejecute automáticamente todos los domingos (por ejemplo, a las 20:0
 ## 📸 Capturas de Pantalla Adicionales
 
 ### Vista Móvil
-![Movil Preview](movil.png)
+![Movil Preview](<img width="426" height="905" alt="Captura de pantalla 2025-12-09 101019" src="https://github.com/user-attachments/assets/2f3827b3-2528-4b69-8881-0bed67c5ad21" />)
 
 ### Panel de Administración
-![Admin Preview](admin.png)
+![Admin Preview](<img width="429" height="906" alt="Captura de pantalla 2025-12-09 101218" src="https://github.com/user-attachments/assets/b97d18e0-ddec-48bd-b19a-f67e42776881" />)
 
 ---
 
